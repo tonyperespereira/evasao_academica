@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Alunos em Risco - Observatório Educacional</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            Observatório Educacional
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard_evasao.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="alunos.html" class="active"><i class="fas fa-user-graduate"></i> Alunos</a></li>
+                <li><a href="upload.html"><i class="fas fa-upload"></i> Upload</a></li>
+                <li><a href="relatorios.html"><i class="fas fa-chart-pie"></i> Relatórios</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+        <h1>Gerenciamento de Alunos em Risco</h1>
+        
+        <div class="card-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="metric-card blue">
+                <h3>Total de Alunos Monitorados</h3>
+                <p class="metric-number">2450</p>
+            </div>
+            <div class="metric-card red">
+                <h3>Alunos em Risco Ativo</h3>
+                <p class="metric-number">452</p>
+            </div>
+            <div class="metric-card green">
+                <h3>Intervenções Realizadas (Mês)</h3>
+                <p class="metric-number">128</p>
+            </div>
+        </div>
+
+        <div class="analysis-grid" style="grid-template-columns: 1fr;">
+            <div class="section-card">
+                <div class="controls">
+                    <h2>Lista de Alunos Prioritários</h2>
+                    <div class="search-filters">
+                        <select class="filter-select">
+                            <option value="Filtrar por Curso">Filtrar por Curso</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="Filtrar por Mentor">Filtrar por Mentor</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="Filtrar por Risco">Filtrar por Risco</option>
+                            <option value="Risco Alto (70% +)">Risco Alto (70% +)</option>
+                            <option value="Risco Médio (45% - 69%)">Risco Médio (45% - 69%)</option>
+                        </select>
+                        <input type="text" placeholder="Buscar por nome..." class="search-input">
+                    </div>
+                </div>
+
+                <div class="student-list" id="student-management-list"></div>
+                
+                <div class="pagination-controls">
+                    <button id="prev-page" class="pagination-btn secondary-btn">
+                        <i class="fas fa-chevron-left action-icon"></i> Anterior
+                    </button>
+                    
+                    <span id="pagination-info">Carregando...</span>
+                    
+                    <button id="next-page" class="pagination-btn primary-btn">
+                        Próximo <i class="fas fa-chevron-right action-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="footer">
+        <p>&copy; 2025 UNISENAI. Implementação de Solução Preventiva à Evasão.</p>
+    </div>
+
+    <div id="message-modal-backdrop" class="modal-backdrop hidden"></div>
+    <div id="message-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>📧 Enviar Mensagem para <span id="message-recipient"></span></h3>
+            <form id="message-form">
+                <label for="message-text">Mensagem</label>
+                <textarea id="message-text" rows="4" required></textarea>
+                <div class="modal-actions">
+                    <button type="button" id="message-cancel" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="message-send" class="btn btn-primary">Enviar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="intervention-modal-backdrop" class="modal-backdrop hidden"></div>
+    <div id="intervention-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>➕ Registrar Intervenção para <span id="intervention-recipient-name"></span></h3>
+            <form id="intervention-form">
+                <label for="intervention-type">Tipo de Intervenção:</label>
+                <select id="intervention-type" required>
+                    <option value="" disabled selected>Selecione o tipo de ação</option>
+                    <option value="ligacao">Ligação/Contato Telefônico</option>
+                    <option value="reuniao">Reunião Presencial/Online</option>
+                    <option value="email">E-mail Formal</option>
+                    <option value="encaminhamento">Encaminhamento</option>
+                    <option value="outros">Outros</option>
+                </select>
+
+                <label for="intervention-details">Detalhes da Intervenção:</label>
+                <textarea id="intervention-details" rows="5" required></textarea>
+
+                <label for="intervention-upload">Anexar Documento (Opcional):</label>
+                <input type="file" id="intervention-upload">
+                
+                <div class="modal-actions">
+                    <button type="button" id="intervention-cancel" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="intervention-save" class="btn btn-primary">Salvar Intervenção</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <aside id="student-detail-sidebar" class="sidebar hidden">
+        <div class="sidebar-header">
+            <h2 id="sidebar-student-name">Detalhes do Aluno</h2>
+            <button id="close-sidebar-btn" class="close-btn" aria-label="Fechar Detalhes do Aluno">&times;</button>
+        </div>
+        <div class="sidebar-content">
+            <h3>Informações Principais</h3>
+            <p><strong>Curso:</strong> <span id="sidebar-course"></span></p>
+            <p><strong>Risco Atual:</strong> <span id="sidebar-risk-level"></span> (<span id="sidebar-risk-percentage"></span>)</p>
+            <p><strong>Motivo Principal:</strong> <span id="sidebar-reason"></span></p>
+            <hr>
+            <h4>Histórico de Intervenções</h4>
+            <ul id="sidebar-interventions-list">
+                <li>Nenhuma intervenção registrada.</li>
+            </ul>
+        </div>
+    </aside>
+
+    <script>
+        const API_URL_STUDENTS = '/api/students'; 
+
+        let students = [];
+        const STUDENTS_PER_PAGE = 5;
+        let currentPage = 1;
+        let currentFilteredList = [];
+
+        async function loadStudents() {
+            const listContainer = document.getElementById('student-management-list');
+            if (!listContainer) return;
+
+            try {
+                listContainer.innerHTML = '<p style="text-align:center;padding:30px;opacity:0.7;"><i class="fas fa-spinner fa-spin"></i> Carregando dados do servidor (H2/API)...</p>';
+
+                const response = await fetch(API_URL_STUDENTS);
+
+                if (!response.ok) {
+                    console.error(`Falha ao buscar dados: Erro ${response.status} na API.`);
+                    listContainer.innerHTML = `<p style="text-align: center; padding: 30px; color: var(--danger-color);"><i class="fas fa-exclamation-triangle"></i> Falha ao carregar dados: Erro ${response.status} na API.</p>`;
+                    return;
+                }
+
+                const data = await response.json(); 
+                
+                students = data.map(s => {
+                    let riskLevel = 'medio';
+                    if (s.risk) {
+                        const r = s.risk.toLowerCase().replace('é', 'e');
+                        if (r.includes('alto')) riskLevel = 'alto';
+                        else if (r.includes('baixo')) riskLevel = 'baixo';
+                    }
+
+                    return {
+                        id: s.id,
+                        name: s.name,
+                        course: s.course || 'Curso não informado',
+                        courseName: s.course || 'Curso não informado',
+                        riskLevel: riskLevel,
+                        riskPercentage: s.percentage ?? 0,
+                        riskTrend: (s.percentage > 70 ? 'up' : 'down'),
+                        avgGrade: (s.percentage / 100 * 5) + 5,
+                        mainReason: s.reason || 'Não informado',
+                        mentor: s.mentor || 'Não definido',
+                        lastInterventionDate: s.lastInterventionDate || '—',
+                        interventionStatus: s.interventionStatus || (s.percentage > 70 ? 'pendente' : 'resolvido'),
+                        email: s.email || ''
+                    };
+                });
+
+                currentFilteredList = students;
+
+                populateFilters();
+                applyFilters(false);
+
+            } catch (error) {
+                console.error('Erro de conexão ou processamento:', error);
+                listContainer.innerHTML = '<p style="text-align:center;padding:30px;color:var(--danger-color);"><i class="fas fa-exclamation-triangle"></i> Erro ao carregar alunos. Verifique se o backend Spring Boot está rodando em "/api/students".</p>';
+            }
+        }
+
+        function updatePaginationInfo() {
+            const totalItems = currentFilteredList.length;
+            const totalPages = Math.ceil(totalItems / STUDENTS_PER_PAGE);
+
+            const paginationInfo = document.getElementById('pagination-info');
+            const prevButton = document.getElementById('prev-page');
+            const nextButton = document.getElementById('next-page');
+
+            if (!paginationInfo || !prevButton || !nextButton) return;
+
+            currentPage = Math.min(currentPage, totalPages);
+            if (currentPage === 0 && totalPages > 0) currentPage = 1; 
+
+            if (totalItems === 0) {
+                paginationInfo.textContent = '0 Alunos';
+            } else {
+                const start = (currentPage - 1) * STUDENTS_PER_PAGE + 1;
+                const end = Math.min(currentPage * STUDENTS_PER_PAGE, totalItems);
+                paginationInfo.textContent = `Página ${currentPage} de ${totalPages} (${start}-${end} de ${totalItems})`;
+            }
+
+            prevButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= totalPages || totalPages === 0;
+        }
+
+        function renderStudentList(studentArray) {
+            const listContainer = document.getElementById('student-management-list');
+            if (!listContainer) return;
+            
+            listContainer.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * STUDENTS_PER_PAGE;
+            const endIndex = startIndex + STUDENTS_PER_PAGE;
+            const studentsToRender = studentArray.slice(startIndex, endIndex);
+
+            if (studentsToRender.length === 0 && studentArray.length > 0) {
+                currentPage = Math.max(1, currentPage - 1);
+                renderStudentList(studentArray);
+                return;
+            }
+
+            if (studentsToRender.length === 0) {
+                listContainer.innerHTML = '<p style="text-align: center; padding: 30px; font-style: italic; color:#6c757d;">Nenhum aluno encontrado com os filtros aplicados.</p>';
+                updatePaginationInfo();
+                return;
+            }
+
+            studentsToRender.forEach(student => {
+                const trendIcon = student.riskTrend === 'up' ? 'fa-arrow-up' :
+                                  student.riskTrend === 'down' ? 'fa-arrow-down' : 'fa-minus';
+                const trendClass = student.riskTrend === 'up' ? 'trend-up' :
+                                   student.riskTrend === 'down' ? 'trend-down' : 'trend-stable';
+
+                const itemClass = student.riskLevel === 'alto' ? 'high' : student.riskLevel === 'medio' ? 'medium' : '';
+                const statusClass = student.interventionStatus.toLowerCase();
+
+                const studentJson = JSON.stringify(student); 
+
+                const html = `
+                    <div class="student-item ${itemClass}" data-student-id="${student.id}" data-student-info='${studentJson}'>
+                        <div class="student-info">
+                            <span class="student-name">${student.name}</span>
+                            <span style="font-size: 0.9em; opacity: 0.8;">${student.course}</span>
+                            <span class="risk-badge ${student.riskLevel}">
+                                Risco ${student.riskLevel.charAt(0).toUpperCase() + student.riskLevel.slice(1)} 
+                                <span class="risk-percentage">(${student.riskPercentage}%)</span>
+                            </span>
+                        </div>
+                        
+                        <div class="academic-risk-details">
+                            <div class="detail-block">
+                                <span class="detail-label">Média Geral / Tendência</span>
+                                <span class="detail-value">
+                                    ${student.avgGrade.toFixed(1)} 
+                                    <span class="risk-trend ${trendClass}">
+                                        <i class="fas ${trendIcon} action-icon" style="margin-left: 5px;"></i>
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="detail-block">
+                                <span class="detail-label">Motivo Principal</span>
+                                <span class="detail-value">${student.mainReason}</span>
+                            </div>
+                            <div class="detail-block">
+                                <span class="detail-label">Mentor Responsável</span>
+                                <span class="detail-value">${student.mentor}</span>
+                            </div>
+                        </div>
+
+                        <div class="intervention-status">
+                            <span class="detail-label">Última Intervenção</span>
+                            <span class="status-badge ${statusClass}">
+                                Status: ${student.interventionStatus.charAt(0).toUpperCase() + student.interventionStatus.slice(1)}
+                            </span>
+                            <span class="last-action-date">Data: ${student.lastInterventionDate}</span>
+                        </div>
+                        
+                        <div class="student-actions">
+                            <button class="action-button action-message" title="Enviar E-mail Rápido">
+                                <i class="fas fa-envelope"></i>
+                            </button>
+                            <button class="action-button primary action-intervene" title="Registrar Intervenção">
+                                <i class="fas fa-plus action-icon"></i> Intervir
+                            </button>
+                            <button class="action-button action-details" title="Ver Histórico Completo">
+                                <i class="fas fa-chevron-right action-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                listContainer.innerHTML += html;
+            });
+
+            updatePaginationInfo();
+            attachActionListeners();
+        }
+
+        function attachActionListeners() {
+            document.querySelectorAll('.student-item').forEach(item => {
+                const studentData = JSON.parse(item.dataset.studentInfo);
+                const studentName = studentData.name;
+
+                item.querySelector('.action-message').addEventListener('click', () => {
+                    abrirModalMensagem(studentName);
+                });
+
+                item.querySelector('.action-intervene').addEventListener('click', () => {
+                    abrirModalIntervencao(studentName);
+                });
+
+                item.querySelector('.action-details').addEventListener('click', () => {
+                    abrirPainelDetalhes(studentData);
+                });
+            });
+        }
+
+        function applyFilters(resetPage = true) {
+            if (resetPage) currentPage = 1;
+
+            const selects = document.querySelectorAll('.search-filters select');
+            
+            const courseFilter = selects[0] ? selects[0].value : 'Filtrar por Curso';
+            const mentorFilter = selects[1] ? selects[1].value : 'Filtrar por Mentor';
+            const riskFilter = selects[2] ? selects[2].value : 'Filtrar por Risco';
+            const searchInput = document.querySelector('.search-input') ? document.querySelector('.search-input').value.toLowerCase() : '';
+            
+            let filteredStudents = students.filter(student => {
+                let matches = true;
+
+                if (courseFilter !== 'Filtrar por Curso' && courseFilter !== student.courseName) {
+                    matches = false;
+                }
+
+                if (mentorFilter !== 'Filtrar por Mentor' && student.mentor !== mentorFilter) {
+                    matches = false;
+                }
+                
+                if (riskFilter !== 'Filtrar por Risco') {
+                    if (riskFilter.includes('Alto') && student.riskPercentage < 70) {
+                        matches = false;
+                    } else if (riskFilter.includes('Médio') &&
+                               (student.riskPercentage < 45 || student.riskPercentage > 69)) {
+                        matches = false;
+                    }
+                }
+
+                if (searchInput && !student.name.toLowerCase().includes(searchInput)) {
+                    matches = false;
+                }
+
+                return matches;
+            });
+
+            currentFilteredList = filteredStudents;
+            renderStudentList(currentFilteredList);
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(currentFilteredList.length / STUDENTS_PER_PAGE);
+
+            if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            } else if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else {
+                return;
+            }
+
+            renderStudentList(currentFilteredList); 
+            document.getElementById('student-management-list').scrollIntoView({ behavior: 'smooth' }); 
+        }
+
+        function populateFilters() {
+            const uniqueCourses = [...new Set(students.map(s => s.courseName))].sort();
+            const uniqueMentors = [...new Set(students.map(s => s.mentor))].sort();
+
+            const courseSelect = document.querySelector('.search-filters select:nth-child(1)');
+            const mentorSelect = document.querySelector('.search-filters select:nth-child(2)');
+
+            while (courseSelect && courseSelect.options.length > 1) courseSelect.remove(1);
+            while (mentorSelect && mentorSelect.options.length > 1) mentorSelect.remove(1);
+
+            uniqueCourses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course;
+                option.textContent = course;
+                courseSelect.appendChild(option);
+            });
+
+            uniqueMentors.forEach(mentor => {
+                const option = document.createElement('option');
+                option.value = mentor;
+                option.textContent = mentor;
+                mentorSelect.appendChild(option);
+            });
+        }
+
+        function abrirModalMensagem(nome) {
+            const backdrop = document.getElementById('message-modal-backdrop');
+            const modal = document.getElementById('message-modal');
+            const recipientSpan = document.getElementById('message-recipient');
+            const textarea = document.getElementById('message-text');
+            
+            if (!backdrop || !modal || !recipientSpan || !textarea) return;
+
+            recipientSpan.textContent = nome || 'Aluno Desconhecido';
+            textarea.value = '';
+
+            backdrop.classList.remove('hidden');
+            modal.classList.remove('hidden');
+            textarea.focus();
+        }
+
+        function abrirModalIntervencao(nome) {
+            const backdrop = document.getElementById('intervention-modal-backdrop');
+            const modal = document.getElementById('intervention-modal');
+            const recipientName = document.getElementById('intervention-recipient-name');
+            
+            if (!backdrop || !modal || !recipientName) return;
+
+            recipientName.textContent = nome || 'Aluno Desconhecido';
+            document.getElementById('intervention-details').value = '';
+            document.getElementById('intervention-upload').value = ''; 
+
+            backdrop.classList.remove('hidden');
+            modal.classList.remove('hidden');
+            document.getElementById('intervention-type').focus();
+        }
+
+        function fecharModal(id) { 
+            const backdrop = document.getElementById(`${id}-backdrop`);
+            const modal = document.getElementById(id);
+            if (!backdrop || !modal) return;
+            backdrop.classList.add('hidden');
+            modal.classList.add('hidden');
+        }
+
+        function abrirPainelDetalhes(studentData) {
+            const sidebar = document.getElementById('student-detail-sidebar');
+            if (!sidebar) return;
+
+            document.getElementById('sidebar-student-name').textContent = studentData.name;
+            document.getElementById('sidebar-course').textContent = studentData.course;
+            document.getElementById('sidebar-risk-level').textContent = studentData.riskLevel.charAt(0).toUpperCase() + studentData.riskLevel.slice(1);
+            document.getElementById('sidebar-risk-percentage').textContent = `${studentData.riskPercentage}%`;
+            document.getElementById('sidebar-reason').textContent = studentData.mainReason;
+            
+            const interventionList = document.getElementById('sidebar-interventions-list');
+            interventionList.innerHTML = `
+                <li>[20/11/2025] Contato telefônico. Status: ${studentData.interventionStatus.charAt(0).toUpperCase() + studentData.interventionStatus.slice(1)}</li>
+                <li>[10/11/2025] E-mail de alerta de faltas. Status: Resolvido</li>
+                <li>[01/11/2025] Alerta de nota baixa no sistema.</li>
+            `; 
+
+            sidebar.classList.remove('hidden');
+        }
+
+        function fecharPainelDetalhes() {
+            const sidebar = document.getElementById('student-detail-sidebar');
+            if (!sidebar) return;
+            sidebar.classList.add('hidden');
+        }
+
+        function setupEventListeners() {
+            const filterControls = document.querySelectorAll('.search-filters select, .search-filters input');
+
+            filterControls.forEach(control => {
+                if (control.tagName === 'SELECT') {
+                    control.addEventListener('change', () => applyFilters(true));
+                } else if (control.tagName === 'INPUT') {
+                    control.addEventListener('input', () => applyFilters(true));
+                }
+            });
+            
+            const prevButton = document.getElementById('prev-page');
+            const nextButton = document.getElementById('next-page');
+
+            if (prevButton) prevButton.addEventListener('click', () => changePage('prev'));
+            if (nextButton) nextButton.addEventListener('click', () => changePage('next'));
+
+            const cancelBtnMsg = document.getElementById('message-cancel');
+            const backdropMsg = document.getElementById('message-modal-backdrop');
+            const formMsg = document.getElementById('message-form');
+
+            if (cancelBtnMsg) cancelBtnMsg.addEventListener('click', () => fecharModal('message-modal'));
+            if (backdropMsg) backdropMsg.addEventListener('click', () => fecharModal('message-modal'));
+
+            if (formMsg) {
+                formMsg.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const recipientSpan = document.getElementById('message-recipient');
+                    console.log(`Mensagem enviada (Simulação) para: ${recipientSpan.textContent}`);
+                    fecharModal('message-modal');
+                });
+            }
+
+            const cancelBtnIntervention = document.getElementById('intervention-cancel');
+            const backdropIntervention = document.getElementById('intervention-modal-backdrop');
+            const formIntervention = document.getElementById('intervention-form');
+
+            if (cancelBtnIntervention) cancelBtnIntervention.addEventListener('click', () => fecharModal('intervention-modal'));
+            if (backdropIntervention) backdropIntervention.addEventListener('click', () => fecharModal('intervention-modal'));
+
+            if (formIntervention) {
+                formIntervention.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const nome = document.getElementById('intervention-recipient-name').textContent;
+                    const tipo = document.getElementById('intervention-type').value;
+
+                    console.log(`Intervenção registrada (Simulação) para ${nome}. Tipo: ${tipo}.`);
+
+                    fecharModal('intervention-modal');
+                });
+            }
+
+            const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+            if (closeSidebarBtn) {
+                closeSidebarBtn.addEventListener('click', fecharPainelDetalhes);
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const sidebar = document.getElementById('student-detail-sidebar');
+                    if (sidebar && !sidebar.classList.contains('hidden')) {
+                        fecharPainelDetalhes();
+                    } else if (!document.getElementById('message-modal').classList.contains('hidden')) {
+                        fecharModal('message-modal');
+                    } else if (!document.getElementById('intervention-modal').classList.contains('hidden')) {
+                        fecharModal('intervention-modal');
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudents();
+            setupEventListeners();
+        });
+    </script>
+    
+</body>
+</html>

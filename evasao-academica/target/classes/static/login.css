@@ -1,0 +1,106 @@
+:root {
+    --primary-color: #004d99;
+    --primary-hover: #003366;
+    --secondary-color: #f0f4f7;
+    --text-color: #333333;
+    --border-color: #d9e2ec;
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--secondary-color);
+    color: var(--text-color);
+
+    /* Centralização na Página */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden; 
+}
+
+
+.login-container {
+    width: 100%;
+    max-width: 350px; /* Largura mais estreita */
+}
+
+.login-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 20px 30px 0; /* Padding reduzido para compactar */
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+.login-card h2 {
+    text-align: center;
+    font-size: 1.8rem; /* Ajustado para parecer um título principal */
+    color: var(--primary-color);
+    margin-bottom: 15px; /* ESPAÇO REDUZIDO */
+}
+
+.form-group {
+    margin-bottom: 10px; /* ESPAÇO REDUZIDO */
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 3px; /* ESPAÇO REDUZIDO */
+    color: #555555;
+}
+
+.form-group input[type="email"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 8px 10px; /* PREENCHIMENTO INTERNO REDUZIDO */
+    font-size: 0.95rem;
+    border-radius: 3px;
+    border: 1px solid #d0d7de;
+    background: #eef4ff;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: #ffffff;
+}
+
+.login-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 3px;
+    background: var(--primary-color);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: var(--primary-hover);
+}
+
+.forgot-password {
+    margin-top: 15px; /* Separação do botão */
+    background: #f7f9fb;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    padding: 10px 0; /* REDUZIDO */
+    font-size: 0.9rem;
+    color: #7a7a7a;
+    cursor: pointer;
+}
